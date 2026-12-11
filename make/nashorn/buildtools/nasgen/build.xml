@@ -23,6 +23,7 @@
 -->
 <project name="nasgen" default="all" basedir=".">
   <target name="init">
+    <property file="../../project.properties" prefix="nashorn" prefixValues="true"/>
     <loadproperties srcFile="project.properties"/>
   </target>
 
