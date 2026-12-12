@@ -788,6 +788,11 @@ final class CodeGenerator extends NodeOperatorVisitor<CodeGeneratorLexicalContex
             return maybeNew(CodeGenerator.booleanToInt(narrowest), CodeGenerator.booleanToInt(widest));
         }
 
+        TypeBounds forUnaryNumericOperation() {
+            // Convert the numeric result to boolean after the operation, without narrowing it to int first.
+            return widest == Type.BOOLEAN ? UNBOUNDED : booleanToInt();
+        }
+
         TypeBounds objectToNumber() {
             return maybeNew(CodeGenerator.objectToNumber(narrowest), CodeGenerator.objectToNumber(widest));
         }
@@ -3585,7 +3590,7 @@ final class CodeGenerator extends NodeOperatorVisitor<CodeGeneratorLexicalContex
     }
 
     private void loadADD(final UnaryNode unaryNode, final TypeBounds resultBounds) {
-        loadExpression(unaryNode.getExpression(), resultBounds.booleanToInt().notWiderThan(Type.NUMBER));
+        loadExpression(unaryNode.getExpression(), resultBounds.forUnaryNumericOperation().notWiderThan(Type.NUMBER));
         if(method.peekType() == Type.BOOLEAN) {
             // It's a no-op in bytecode, but we must make sure it is treated as an int for purposes of type signatures
             method.convert(Type.INT);
@@ -3744,7 +3749,7 @@ final class CodeGenerator extends NodeOperatorVisitor<CodeGeneratorLexicalContex
     private void loadSUB(final UnaryNode unaryNode, final TypeBounds resultBounds) {
         final Type type = unaryNode.getType();
         assert type.isNumeric();
-        final TypeBounds numericBounds = resultBounds.booleanToInt();
+        final TypeBounds numericBounds = resultBounds.forUnaryNumericOperation();
         new OptimisticOperation(unaryNode, numericBounds) {
             @Override
             void loadStack() {
