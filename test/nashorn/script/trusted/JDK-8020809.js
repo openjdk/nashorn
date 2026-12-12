@@ -28,20 +28,18 @@
  * @run
  */
 
-// This test runs as trusted as we need the
-// "enableContextClassLoaderOverride" runtime permission.
+// Thread.getContextClassLoader stopped being caller-sensitive in JDK 24.
+var callerSensitive = java.lang.Runtime.version().feature() < 24;
+var overrideCalled = false;
 
 var T = Java.extend(java.lang.Thread, {
     getContextClassLoader: function() {
-        // Since getContextClassLoader is caller sensitive, this won't
-        // actually act as an override; it will be ignored. If we could
-        // invoke it, it would be an error.
-        throw new Error()
+        overrideCalled = true;
+        return null;
     }
-})
+});
 
-// Retrieve the context ClassLoader on our Thread adapter, ensure the
-// method was not, in fact, overridden.
-var cl = (new T()).contextClassLoader
-
-print("cl is class loader: "  + (cl instanceof java.lang.ClassLoader))
+var loader = (new T()).contextClassLoader;
+var expectedLoader = callerSensitive ? java.lang.Thread.currentThread().contextClassLoader : null;
+Assert.assertEquals(overrideCalled, !callerSensitive);
+Assert.assertEquals(loader, expectedLoader);

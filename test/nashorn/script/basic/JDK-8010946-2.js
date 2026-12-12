@@ -22,16 +22,14 @@
  */
 
 /**
- * JDK-8010946: AccessController.doPrivileged() doesn't work as expected.
- * This is actually a broader issue of having Dynalink correctly handle
- * caller-sensitive methods.
+ * JDK-8010946: Dynalink must distinguish caller-sensitive methods.
  *
  * @test
  * @run
  */
 
 // Ensure this is CallerSensitiveDynamicMethod
-print(java.security.AccessController["doPrivileged(PrivilegedAction)"])
+print(java.lang.Class["forName(String)"])
 
 // Ensure this is not
 print(java.lang.String["valueOf(char)"])
