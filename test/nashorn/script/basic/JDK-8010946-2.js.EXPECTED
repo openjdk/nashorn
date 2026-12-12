@@ -1,2 +1,2 @@
-[jdk.dynalink.beans.CallerSensitiveDynamicMethod Object java.security.AccessController.doPrivileged(PrivilegedAction)]
+[jdk.dynalink.beans.CallerSensitiveDynamicMethod Class java.lang.Class.forName(String)]
 [jdk.dynalink.beans.SimpleDynamicMethod String java.lang.String.valueOf(char)]
