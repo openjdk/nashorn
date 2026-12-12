@@ -47,11 +47,7 @@ import org.openjdk.nashorn.internal.runtime.Context;
  */
 final class JavacPackagesHelper extends PackagesHelper {
     // JavaCompiler may be null on certain platforms (eg. JRE)
-    private static final JavaCompiler compiler;
-    static {
-        // Use javac only if security manager is not around!
-        compiler = System.getSecurityManager() == null? ToolProvider.getSystemJavaCompiler() : null;
-    }
+    private static final JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
 
     /**
      * Is this class available?

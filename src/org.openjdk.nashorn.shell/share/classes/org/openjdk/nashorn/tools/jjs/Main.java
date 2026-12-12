@@ -176,29 +176,27 @@ public final class Main extends Shell {
                 }
             });
 
-            if (System.getSecurityManager() == null) {
-                final Consumer<String> evaluator = str -> {
-                    // could be called from different thread (GUI), we need to handle Context set/reset
-                    final Global _oldGlobal = Context.getGlobal();
-                    final boolean _globalChanged = (_oldGlobal != global);
+            final Consumer<String> evaluator = str -> {
+                // could be called from different thread (GUI), we need to handle Context set/reset
+                final Global _oldGlobal = Context.getGlobal();
+                final boolean _globalChanged = (_oldGlobal != global);
+                if (_globalChanged) {
+                    Context.setGlobal(global);
+                }
+                try {
+                    evalImpl(context, global, str, err, env._dump_on_error);
+                } finally {
                     if (_globalChanged) {
-                        Context.setGlobal(global);
+                        Context.setGlobal(_oldGlobal);
                     }
-                    try {
-                        evalImpl(context, global, str, err, env._dump_on_error);
-                    } finally {
-                        if (_globalChanged) {
-                            Context.setGlobal(_oldGlobal);
-                        }
-                    }
-                };
+                }
+            };
 
-                // expose history object for reflecting on command line history
-                global.addOwnProperty("history", Property.NOT_ENUMERABLE, new HistoryObject(in.getHistory(), err, evaluator));
+            // expose history object for reflecting on command line history
+            global.addOwnProperty("history", Property.NOT_ENUMERABLE, new HistoryObject(in.getHistory(), err, evaluator));
 
-                // 'edit' command
-                global.addOwnProperty("edit", Property.NOT_ENUMERABLE, new EditObject(in, err::println, evaluator));
-            }
+            // 'edit' command
+            global.addOwnProperty("edit", Property.NOT_ENUMERABLE, new EditObject(in, err::println, evaluator));
 
             while (true) {
                 String source;
