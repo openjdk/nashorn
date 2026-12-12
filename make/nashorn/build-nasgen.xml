@@ -25,13 +25,16 @@
     <description>Builds and runs nasgen.</description>
     <import file="build.xml"/>
 
-    <target name="build-nasgen" depends="prepare">
+    <target name="build-nasgen" depends="get-deps">
         <ant inheritAll="false" dir="${nashorn.make.dir}/buildtools/nasgen"
-            antfile="build.xml" target="jar"/>
+            antfile="build.xml" target="jar">
+            <property name="nasgen.modules.dir" location="${deps.dir}"/>
+            <property name="nasgen.build.dir" location="${build.dir}/nasgen"/>
+        </ant>
     </target>
 
     <target name="run-nasgen" depends="build-nasgen">
-        <property name="module.path" location="build/nashorn/dependencies"/>
+        <property name="module.path" location="${deps.dir}"/>
         <java classname="${nasgen.tool}" fork="true" failonerror="true">
             <classpath>
                 <pathelement location="${basedir}/jcov2/lib/jcov_j2se_rt.jar"/>
@@ -75,7 +78,9 @@
 
     <target name="clean-nasgen">
         <ant inheritAll="false" dir="${nashorn.make.dir}/buildtools/nasgen"
-            antfile="build.xml" target="clean"/>
+            antfile="build.xml" target="clean">
+            <property name="nasgen.build.dir" location="${build.dir}/nasgen"/>
+        </ant>
     </target>
 
 </project>

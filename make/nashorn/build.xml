@@ -163,8 +163,8 @@
   </target>
 
   <target name="get-deps" depends="prepare">
-    <property name="asm.version" value="7.3.1"/>
     <property name="asm.url" value="${repo.url}/org/ow2/asm"/>
+    <mkdir dir="${deps.dir}"/>
     <get dest="${deps.dir}" skipexisting="true">
       <url url="${asm.url}/asm/${asm.version}/asm-${asm.version}.jar"/>
       <url url="${asm.url}/asm-analysis/${asm.version}/asm-analysis-${asm.version}.jar"/>
